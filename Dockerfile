@@ -8,17 +8,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends libonig-dev lib
 WORKDIR /var/www/html
 COPY . .
 
-# Composer's Laravel scripts need these writable directories during package discovery.
-RUN mkdir -p bootstrap/cache storage/framework/{cache/data,sessions,views} storage/logs storage/app/private storage/app/public database \
+RUN mkdir -p bootstrap/cache storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs storage/app/private storage/app/public database \
     && touch database/database.sqlite \
     && chmod -R 775 storage bootstrap/cache database
 
 RUN composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
 
-ENV APP_ENV=production \
-    APP_DEBUG=false \
-    DB_CONNECTION=sqlite \
-    DB_DATABASE=/var/www/html/database/database.sqlite
+ENV APP_ENV=production
+ENV APP_DEBUG=false
+ENV DB_CONNECTION=sqlite
+ENV DB_DATABASE=/var/www/html/database/database.sqlite
 
 EXPOSE 10000
-CMD php artisan optimize && php artisan serve --host=0.0.0.0 --port=${PORT:-10000}
+CMD ["sh", "-c", "php artisan optimize && php artisan serve --host=0.0.0.0 --port=${PORT:-10000}"]
