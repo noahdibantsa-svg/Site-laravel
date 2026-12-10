@@ -1,9 +1,10 @@
 FROM php:8.3-cli
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git unzip curl libonig-dev libsqlite3-dev libxml2-dev \
-    && docker-php-ext-install pdo_sqlite mbstring xml \
+    && apt-get install -y --no-install-recommends git unzip curl libonig-dev libsqlite3-dev libxml2-dev libzip-dev \
+    && docker-php-ext-install pdo_sqlite mbstring xml zip \
     && curl -fsSL https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer \
+    && composer --version \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /var/www/html
@@ -14,7 +15,12 @@ RUN mkdir -p bootstrap/cache storage/framework/cache/data storage/framework/sess
     && chmod -R 775 storage bootstrap/cache database
 
 ENV COMPOSER_ALLOW_SUPERUSER=1
-RUN composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-scripts --no-progress --ignore-platform-reqs
+ENV COMPOSER_PROCESS_TIMEOUT=600
+ENV COMPOSER_NO_AUDIT=1
+
+# No composer.lock exists: update dependencies during the image build,
+# then write vendor and autoload files without Laravel scripts.
+RUN composer update --no-dev --with-all-dependencies --optimize-autoloader --no-interaction --prefer-dist --no-scripts --no-progress --ignore-platform-reqs
 
 ENV APP_ENV=production
 ENV APP_DEBUG=false
