@@ -14,11 +14,13 @@ RUN mkdir -p bootstrap/cache storage/framework/cache/data storage/framework/sess
     && chmod -R 775 storage bootstrap/cache database
 
 ENV COMPOSER_ALLOW_SUPERUSER=1
-RUN composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-scripts \
-    && composer dump-autoload --no-dev --optimize --no-interaction \
-    && php artisan package:discover --ansi
+RUN composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-scripts
 
-ENV APP_ENV=production APP_DEBUG=false DB_CONNECTION=sqlite DB_DATABASE=/var/www/html/database/database.sqlite
+ENV APP_ENV=production
+ENV APP_DEBUG=false
+ENV DB_CONNECTION=sqlite
+ENV DB_DATABASE=/var/www/html/database/database.sqlite
+ENV LOG_CHANNEL=stderr
 
 EXPOSE 10000
-CMD ["sh", "-c", "php artisan optimize && php artisan serve --host=0.0.0.0 --port=${PORT:-10000}"]
+CMD ["sh", "-c", "php artisan package:discover --ansi && php artisan serve --host=0.0.0.0 --port=${PORT:-10000}"]

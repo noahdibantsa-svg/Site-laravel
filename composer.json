@@ -2,7 +2,6 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "noahdibantsa-svg/site-laravel",
     "type": "project",
-    "description": "Site vitrine Laravel Studio Nova",
     "license": "MIT",
     "require": {
         "php": "^8.2",
@@ -14,12 +13,6 @@
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/"
         }
-    },
-    "scripts": {
-        "post-autoload-dump": [
-            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
-            "@php artisan package:discover --ansi"
-        ]
     },
     "config": {
         "optimize-autoloader": true,
